@@ -1,0 +1,57 @@
+# ------------------------------------------------------------------------------
+# Example terraform.tfvars for production EKS + Keycloak with mTLS (DoD CA)
+# Copy to terraform.tfvars and set values. Do not commit secrets.
+# ------------------------------------------------------------------------------
+
+# EKS: use existing cluster (default) or create via terraform-eks-cluster module
+create_eks_cluster = false
+eks_cluster_name   = "my-eks-cluster"   # existing cluster name, or name for new cluster when create_eks_cluster = true
+aws_region         = "us-east-1"
+environment        = "prod"
+namespace          = "keycloak"
+
+# When create_eks_cluster = true, optional overrides for EKS module (see README):
+# eks_cluster_create_vpc = true
+# eks_cluster_env         = "prod"
+# eks_cluster_version     = "1.31"
+# eks_cluster_node_groups = { general = { instance_types = ["m5.large"], min_size = 1, max_size = 5, desired_size = 2, disk_size = 50 } }
+
+# Keycloak
+keycloak_hostname = "auth.example.com"
+keycloak_replicas = 2
+# Set via env: export TF_VAR_keycloak_admin_password="..."
+# keycloak_admin_username = "admin"
+
+# Database: leave empty to use in-cluster PostgreSQL; or set RDS endpoint
+# keycloak_db_host     = "mydb.xxxx.us-east-1.rds.amazonaws.com"
+# keycloak_db_name     = "keycloak"
+# keycloak_db_username = "keycloak"
+# Set via env: export TF_VAR_keycloak_db_password="..."
+
+# DoD CA for mTLS client certificate verification
+# Option A: path to PEM file (DoD Root + Intermediate CA bundle)
+dod_ca_cert_bundle_path = "./certs/dod-ca-bundle.pem"
+# Option B: or provide content via env (sensitive): TF_VAR_dod_ca_cert_bundle_content="$(cat dod-ca-bundle.pem)"
+
+# mTLS behavior
+mtls_verify_client                = "on"
+mtls_verify_depth                 = 2
+mtls_pass_certificate_to_upstream  = true
+
+# Ingress TLS (server certificate for HTTPS)
+# Option A: create secret from files
+ingress_tls_crt_path = "./certs/server.crt"
+ingress_tls_key_path = "./certs/server.key"
+# Option B: use existing K8s secret (e.g. from cert-manager or ACM)
+# ingress_tls_secret_name = "keycloak-tls"
+
+# Ingress: use existing cluster nginx controller (recommended)
+create_nginx_ingress_controller = false
+ingress_class                   = "nginx"
+# Or install nginx in keycloak namespace:
+# create_nginx_ingress_controller = true
+
+# Optional
+# ingress_annotations = {}
+# nginx_ingress_replica_count = 2
+# tags = { Team = "Platform" }

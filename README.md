@@ -15,6 +15,8 @@ Production-oriented Terraform that deploys **Keycloak** on EKS with **mTLS** (Do
 Client (DoD CAC/client cert) → [Nginx Ingress: TLS + mTLS] → Keycloak (HTTP)
 ```
 
+A full **implementation guide** with architecture diagrams, request flow, module layout, and variable reference is in [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md).
+
 ## Prerequisites
 
 - Terraform >= 1.5
